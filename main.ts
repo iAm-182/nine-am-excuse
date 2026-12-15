@@ -1,12 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const line =
-  "Sorry, missed 9 - my smart lock chose 8:58 to update itself and locked me in my own hallway in socks.";
+  "Sorry, my 3-year-old bolted me in the bathroom at 8:57 and went back to her cartoons.";
 
-// Gate guard: refuse to write anything but one valid line (1-120 chars),
-// so a future edit can never silently produce an invalid entry.
-if (line.includes("\n") || line.trim().length === 0 || [...line].length > 120) {
-  throw new Error("entry line fails the 1-120 single-line gate");
+// Gate guard: refuse to write anything but one valid line (1-120 chars,
+// not only whitespace), so a future edit can never silently produce an
+// invalid entry. Counts code points, matching the gate's character cap.
+const charCount = [...line].length;
+if (line.includes("\n") || line.trim().length === 0 || charCount > 120) {
+  throw new Error(`entry line fails the 1-120 single-line gate (${charCount} chars)`);
 }
 
 mkdirSync("/output", { recursive: true });
